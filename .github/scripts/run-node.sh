@@ -11,7 +11,7 @@ if [ -z "${CLEARANCE_NODE_TOKEN:-}" ]; then
   exit 2
 fi
 
-timeout --foreground --kill-after="$drain_for" "$run_for" node "$node_dir/index.js" >/dev/null 2>&1 </dev/null &
+timeout --foreground --kill-after="$drain_for" "$run_for" "$node_dir/run.sh" >/dev/null 2>&1 </dev/null &
 node_pid=$!
 trap 'kill -TERM "$node_pid" 2>/dev/null || true' INT TERM
 
@@ -26,6 +26,7 @@ done
 
 case "$code" in
   124 | 137)
+    pkill -KILL -f "$node_dir/index.js" 2>/dev/null || true
     echo "run window of $run_for reached, node stopped (exit $code); handing off to next run"
     echo "handoff=true" >> "${GITHUB_OUTPUT:-/dev/null}"
     ;;
